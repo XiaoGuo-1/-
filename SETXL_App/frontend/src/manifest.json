@@ -1,0 +1,42 @@
+// manifest.json - uni-app应用配置文件
+// 配置应用名称、图标、权限等
+
+{
+  "name": "舒尔特方格训练",
+  "appid": "__UNI__SCHULTE",
+  "description": "舒尔特方格注意力训练应用",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  
+  // Vue版本
+  "vueVersion": "3",
+  
+  // 微信小程序配置
+  "mp-weixin": {
+    "appid": "your-weixin-appid",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true
+    },
+    "usingComponents": true
+  },
+  
+  // H5配置
+  "h5": {
+    "title": "舒尔特方格训练",
+    "router": {
+      "mode": "hash",
+      "base": "./"
+    }
+  },
+  
+  // 条件编译
+  "mp-weixin": {
+    "permission": {
+      "scope.userLocation": {
+        "desc": "用于展示位置信息"
+      }
+    }
+  }
+}

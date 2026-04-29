@@ -1,0 +1,49 @@
+# application.yml - Spring Boot配置文件
+# 配置服务器端口、数据库连接、应用名称等
+
+server:
+  port: 8080  # 服务端口
+
+spring:
+  application:
+    name: schulte-table  # 应用名称
+  
+  # 数据库配置
+  datasource:
+    url: jdbc:mysql://mysql:3306/schulte_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root       # 数据库用户名（根据实际情况修改）
+    password: root       # 数据库密码（根据实际情况修改）
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Jackson配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+# MyBatis-Plus配置
+mybatis-plus:
+  configuration:
+    # 开启驼峰命名映射
+    map-underscore-to-camel-case: true
+    # 打印SQL日志（开发环境开启）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      # 主键类型为自增
+      id-type: auto
+      # 逻辑删除字段
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# JWT配置
+jwt:
+  # JWT密钥（生产环境需要更换为复杂的密钥）
+  secret: schulte-table-secret-key-2024
+  # Token有效期（毫秒），7天
+  expiration: 604800000
+
+# 日志配置
+logging:
+  level:
+    com.schulte: debug

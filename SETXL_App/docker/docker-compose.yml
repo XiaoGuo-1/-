@@ -1,0 +1,81 @@
+# docker-compose.yml - 编排所有服务
+# 启动命令: docker-compose up -d
+
+version: '3.8'
+
+services:
+  # MySQL数据库服务
+  mysql:
+    image: mysql:8.0
+    container_name: schulte-mysql
+    restart: always
+    environment:
+      # MySQL root用户密码
+      MYSQL_ROOT_PASSWORD: root
+      # 创建的数据库名
+      MYSQL_DATABASE: schulte_db
+      # 使用密码认证
+      MYSQL_AUTHENTICATION_PLUGIN: native
+    ports:
+      - "3306:3306"
+    volumes:
+      # 挂载数据库数据卷（数据持久化）
+      - mysql-data:/var/lib/mysql
+      # 挂载初始化脚本
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    command:
+      # MySQL8默认密码策略
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    networks:
+      - schulte-network
+
+  # 后端服务
+  backend:
+    build:
+      # 后端代码所在目录（同时也是Dockerfile所在位置）
+      context: ../backend
+      # Dockerfile文件名（使用backend目录下的Dockerfile）
+      dockerfile: Dockerfile
+    container_name: schulte-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      # 数据库连接（使用服务名mysql）
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/schulte_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      # 等待MySQL启动
+      - mysql
+    networks:
+      - schulte-network
+
+  # 前端Nginx服务
+  frontend:
+    image: nginx:alpine
+    container_name: schulte-frontend
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      # 挂载前端构建产物
+      - ./frontend/dist:/usr/share/nginx/html
+      # 挂载Nginx配置
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+    networks:
+      - schulte-network
+
+# 定义数据卷
+volumes:
+  mysql-data:
+    driver: local
+
+# 定义网络
+networks:
+  schulte-network:
+    driver: bridge
